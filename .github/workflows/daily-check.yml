@@ -1,0 +1,35 @@
+name: Revisión Diaria de Riesgo
+
+on:
+  schedule:
+    # 12:00 UTC = 08:00 AM hora de Bolivia (lunes a viernes)
+    - cron: '0 12 * * 1-5'
+  workflow_dispatch:
+
+jobs:
+  trigger-daily-review:
+    name: Ejecutar revisión diaria en Render
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Llamar al endpoint protegido de revisión diaria
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "Error: Faltan los secrets APP_URL o CRON_SECRET en GitHub."
+            exit 1
+          fi
+
+          curl --fail-with-body \
+               --silent \
+               --show-error \
+               --max-time 120 \
+               --retry 2 \
+               --retry-delay 15 \
+               --retry-all-errors \
+               -X POST "${APP_URL}/api/jobs/daily-review" \
+               -H "Content-Type: application/json" \
+               -H "x-cron-secret: ${CRON_SECRET}"
