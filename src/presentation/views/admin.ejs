@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+  <head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#f5f7fb">
+	<title>Administración | Monitor de Notas</title>
+	<link rel="stylesheet" href="/styles.css">
+	<script src="/admin.js" defer></script>
+  </head>
+  <body class="admin-page">
+	<header class="admin-topbar">
+	  <a class="brand admin-brand" href="/admin">
+		<span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M7 23.5V16m9 7.5V9m9 14.5v-11" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="7" cy="11" r="2" fill="currentColor"/><circle cx="25" cy="7" r="2" fill="currentColor"/></svg></span>
+		<span class="brand-copy"><strong>monitor<span>de</span>notas</strong><small>ALERTA TEMPRANA</small></span>
+	  </a>
+	  <div class="admin-user"><span class="admin-role-tag">Administrativo</span><form method="post" action="/logout"><input type="hidden" name="csrfToken" value="<%= csrfToken %>"><button class="logout-button" type="submit">Cerrar sesión</button></form></div>
+	</header>
+	<main class="admin-content">
+	  <p class="eyebrow">MI INSTITUCIÓN · MODO PROTOTIPO</p>
+	  <h1>Administración de docentes</h1>
+	  <p class="welcome-subtitle">Crea cuentas y asigna los cursos y estudiantes que cada docente puede consultar.</p>
+	  <div class="demo-notice" role="note"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-8h.01"/></svg><span><strong>Datos temporales:</strong> las cuentas y asignaciones se guardan en memoria y se eliminan al reiniciar el servidor. Las contraseñas se almacenan con hash bcrypt.</span></div>
+
+	  <% if (created) { %><div class="success-banner" role="status">La cuenta docente fue creada y asignada correctamente. Los cambios se mantienen solo durante esta sesión del prototipo.</div><% } %>
+	  <% if (error) { %><div class="auth-error admin-error" role="alert"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 6v5m0 3h.01"/></svg><%= error %></div><% } %>
+
+	  <div class="admin-grid">
+		<section class="panel admin-form-panel">
+		  <div class="panel-heading"><div><div class="title-with-dot"><span class="section-dot"></span><h2>Crear cuenta docente</h2></div><p class="panel-subtitle">La clave se guarda con hash bcrypt; no se muestra después de crearla.</p></div></div>
+		  <form method="post" action="/admin/teachers" class="teacher-form">
+			<input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+			<label for="teacher-name">Nombre del docente</label>
+			<input id="teacher-name" name="fullName" type="text" autocomplete="name" minlength="2" maxlength="80" required>
+			<label for="teacher-email">Correo de acceso</label>
+			<input id="teacher-email" name="email" type="email" autocomplete="off" maxlength="254" required>
+			<label for="teacher-password">Contraseña inicial</label>
+			<input id="teacher-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required aria-describedby="password-guidance">
+			<small id="password-guidance" class="field-hint">Mínimo 12 caracteres (hasta 72 bytes). Entrégala al docente por un canal seguro y cámbienla al iniciar sesión.</small>
+			<label for="course-select">Curso asignado</label>
+			<select id="course-select" name="courseId" required>
+			  <option value="">Selecciona un curso</option>
+			  <% courses.forEach((course) => { %><option value="<%= course.id %>"><%= course.name %></option><% }) %>
+			</select>
+			<fieldset class="student-assignment">
+			  <legend>Estudiantes del curso</legend>
+			  <p class="field-hint">El docente solo verá los estudiantes marcados que pertenecen al curso seleccionado.</p>
+			  <% students.forEach((student) => { %>
+				<label class="student-choice" data-course="<%= student.courseId %>"><input type="checkbox" name="studentIds" value="<%= student.id %>" disabled><span><strong><%= student.name %></strong><small><%= student.id %> · <%= courses.find((course) => course.id === student.courseId)?.name ?? 'Curso' %></small></span></label>
+			  <% }) %>
+			</fieldset>
+			<button class="primary-button create-teacher-button" type="submit">Crear cuenta y asignar</button>
+		  </form>
+		</section>
+
+		<section class="panel teacher-list-panel">
+		  <div class="panel-heading"><div><div class="title-with-dot"><span class="section-dot whatsapp-dot"></span><h2>Cuentas docentes</h2></div><p class="panel-subtitle"><%= teachers.length %> cuentas de esta institución</p></div></div>
+		  <% if (teachers.length === 0) { %><p class="admin-empty">Aún no hay cuentas docentes.</p><% } else { %>
+			<div class="teacher-list">
+			  <% teachers.forEach((teacher) => { %>
+				<% const assignedCourse = courses.find((course) => course.id === teacher.courseId); %>
+				<article class="teacher-card"><span class="teacher-avatar"><%= teacher.fullName.slice(0, 1).toUpperCase() %></span><div class="teacher-details"><strong><%= teacher.fullName %></strong><span><%= teacher.email %></span><small><%= assignedCourse?.name ?? 'Sin curso' %> · <%= teacher.studentIds.length %> estudiantes asignados</small></div><span class="account-status">Activa</span></article>
+			  <% }) %>
+			</div>
+		  <% } %>
+		</section>
+	  </div>
+	  <footer class="page-footer admin-footer"><span>Monitor de Notas <i>·</i> Panel administrativo</span><span>Prototipo con cuentas en memoria</span></footer>
+	</main>
+  </body>
+</html>
