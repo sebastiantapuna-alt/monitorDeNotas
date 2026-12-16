@@ -52,7 +52,7 @@ class FakeEnviosRepo implements RepositorioEnviosPort {
     }
   }
 
-  async listarPorDocente(_docenteId: string): Promise<Aviso[]> {
+  async listarPorDocente(): Promise<Aviso[]> {
     return Array.from(this.avisos.values());
   }
 
