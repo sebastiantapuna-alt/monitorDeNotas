@@ -18,12 +18,12 @@ Herramientas: Vitest, Supertest, ESLint, Semgrep y npm audit.
 | T02 | Revisión sin secreto | 401 | Escrito |
 | T03 | Revisión con secreto incorrecto | 401 | Escrito |
 | T04 | Revisión con secreto válido | 200 | Escrito |
-| T05 | Nota 50 | En riesgo | Pendiente |
-| T06 | Nota 51 y asistencia 70 % | Sin riesgo | Pendiente |
-| T07 | Asistencia 69 % | En riesgo | Pendiente |
+| T05 | Nota 50 | En riesgo | Escrito |
+| T06 | Nota 51 y asistencia 70 % | Sin riesgo | Escrito |
+| T07 | Asistencia 69 % | En riesgo | Escrito |
 | T08 | Fila vacía, no numérica o fuera de 0 a 100 | Error de fila y continúa | Pendiente |
-| T09 | Revisión repetida en el mismo periodo | No reenvía | Pendiente |
-| T10 | WhatsApp rechaza el envío | Estado Fallido | Pendiente |
+| T09 | Revisión repetida en el mismo periodo | No reenvía | Escrito |
+| T10 | WhatsApp rechaza el envío | Estado Fallido | Escrito |
 | T11 | Credenciales incorrectas | Mensaje genérico | Pendiente |
 | T12 | Docente accede a curso ajeno | 403 | Pendiente |
 | T13 | Formulario sin token CSRF | Rechazado | Pendiente |
