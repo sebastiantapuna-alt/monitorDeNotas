@@ -79,6 +79,9 @@ h1 { margin-bottom: 6px; color: #232b3d; font-family: 'Segoe UI', sans-serif; fo
 .primary-button { display: inline-flex; min-height: 39px; flex: 0 0 auto; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 0; border-radius: 7px; color: white; background: #6e58df; box-shadow: 0 4px 10px #6e58df28; font-size: 11px; font-weight: 600; cursor: pointer; transition: background .2s, transform .2s; }
 .primary-button:hover { background: #5e49ce; transform: translateY(-1px); }
 .primary-button svg { width: 15px; height: 15px; }
+.review-form { margin: 0; }
+.review-summary { margin: -7px 0 18px; padding: 11px 13px; border: 1px solid #dceee4; border-radius: 7px; color: #47745b; background: #f3faf5; font-size: 10px; line-height: 1.6; }
+.review-summary strong { color: #326449; }
 .demo-notice { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 19px; padding: 11px 13px; border: 1px solid #e8e3ff; border-radius: 7px; color: #6c628f; background: #f7f5ff; font-size: 10px; line-height: 1.6; }
 .demo-notice svg { width: 15px; height: 15px; flex: 0 0 auto; margin-top: 1px; color: #806be2; }
 .demo-notice strong { color: #51429d; }
@@ -158,6 +161,7 @@ h1 { margin-bottom: 6px; color: #232b3d; font-family: 'Segoe UI', sans-serif; fo
 .delivery-status.enviado { color: #388969; background: #eaf7f0; }
 .delivery-status.fallido { color: #c76559; background: #fff0ef; }
 .delivery-status.omitido { color: #7562c6; background: #f1efff; }
+.delivery-status.sin-contacto { color: #9a7a48; background: #fff6e8; }
 .delivery-copy { min-width: 0; flex: 1; }
 .delivery-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; }
 .delivery-title strong { color: #4b5362; font-size: 9px; }
@@ -165,6 +169,8 @@ h1 { margin-bottom: 6px; color: #232b3d; font-family: 'Segoe UI', sans-serif; fo
 .delivery-badge.enviado { color: #388969; background: #eaf7f0; }
 .delivery-badge.fallido { color: #bd5d54; background: #fff0ef; }
 .delivery-badge.omitido { color: #7060bb; background: #f1efff; }
+.delivery-badge.sin-contacto { color: #967440; background: #fff6e8; }
+.delivery-empty { margin: 0; padding: 14px 0; color: #8e96a4; font-size: 9px; line-height: 1.6; }
 .delivery-copy p { margin: 4px 0 3px; color: #747d8d; font-size: 8px; }
 .delivery-detail { color: #9aa1ad; font-size: 8px; line-height: 1.5; }
 .compact-heading { align-items: center; padding-bottom: 13px; }

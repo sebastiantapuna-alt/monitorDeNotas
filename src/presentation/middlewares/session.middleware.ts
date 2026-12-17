@@ -54,6 +54,19 @@ declare module 'express-session' {
   interface SessionData {
     userId?: string;
     csrfToken?: string;
+    reviewEvents?: Array<{
+      studentId: string;
+      reason: string;
+      status: 'enviado' | 'fallido' | 'omitido' | 'sin_contacto';
+      detail: string;
+    }>;
+    reviewSummary?: {
+      enviados: number;
+      fallidos: number;
+      omitidos: number;
+      sinContacto: number;
+      invalidRows: number;
+    };
   }
 }
 

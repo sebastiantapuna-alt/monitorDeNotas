@@ -1,9 +1,6 @@
 import { Router } from 'express';
 import { timingSafeEqual } from 'node:crypto';
-import { EnviarAvisos } from '../../application/EnviarAvisos.js';
-import { ReglaDeRiesgo } from '../../domain/ReglaDeRiesgo.js';
-import { PostgresEnviosRepository } from '../../infrastructure/database/PostgresEnviosRepository.js';
-import { databaseConfigured, listAllStudents, pool, toEstudiante } from '../../infrastructure/database/PostgresStore.js';
+import { revisarYNotificar } from '../../infrastructure/mocks/demoReview.js';
 
 export const jobsRouter = Router();
 
@@ -14,7 +11,7 @@ function isValidSecret(provided: string, expected: string): boolean {
   return timingSafeEqual(providedBuffer, expectedBuffer);
 }
 
-jobsRouter.post('/daily-review', async (req, res, next) => {
+jobsRouter.post('/daily-review', async (req, res) => {
   const expectedSecret = process.env.CRON_SECRET;
   if (!expectedSecret) {
     res.status(500).json({ error: 'CRON_SECRET no configurado en el servidor' });
@@ -25,23 +22,16 @@ jobsRouter.post('/daily-review', async (req, res, next) => {
     return;
   }
 
-  try {
-    if (databaseConfigured && pool) {
-      const estudiantes = (await listAllStudents()).map(toEstudiante);
-      const regla = new ReglaDeRiesgo();
-      const enRiesgo = estudiantes
-        .map((estudiante) => ({ estudiante, resultado: regla.evaluar(estudiante) }))
-        .filter((item) => item.resultado.enRiesgo)
-        .map((item) => ({ estudiante: item.estudiante, motivos: item.resultado.motivos }));
-      const resumen = await new EnviarAvisos(
-        new PostgresEnviosRepository(pool),
-        { enviar: async () => ({ ok: true }) },
-      ).ejecutar(enRiesgo, new Date().toISOString().slice(0, 7));
-      res.status(200).json({ status: 'ok', message: 'Revisión diaria ejecutada correctamente', resumen, timestamp: new Date().toISOString() });
-      return;
-    }
-    res.status(200).json({ status: 'ok', message: 'Revisión diaria ejecutada correctamente', timestamp: new Date().toISOString() });
-  } catch (error) {
-    next(error);
-  }
+  const periodo = process.env.PERIODO_ACADEMICO ?? '2026-demo';
+  const resultado = await revisarYNotificar(undefined, undefined, periodo);
+
+  res.status(200).json({
+    status: 'ok',
+    message: 'Revisión diaria ejecutada correctamente con adaptadores de demostración',
+    timestamp: new Date().toISOString(),
+    periodo,
+    estudiantesEnRiesgo: resultado.enRiesgo.length,
+    filasInvalidas: resultado.sincronizacion.filasInvalidas.length,
+    avisos: resultado.resumenEnvios,
+  });
 });

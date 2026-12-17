@@ -31,10 +31,12 @@ npx tsx watch --env-file=.env src/server.ts
 |---|---|---|
 | `PORT` | Puerto (3000 por defecto) | En uso |
 | `CRON_SECRET` | Protege la revisión diaria | En uso |
-| `DATABASE_URL` | Conexión PostgreSQL | En uso cuando está configurada |
+| `DATABASE_URL` | PostgreSQL en Neon | Pendiente de conexión al flujo web |
 | `SESSION_SECRET` | Firma de sesiones; obligatoria en producción (mínimo 32 caracteres) | En uso |
-| `USE_MOCK_ADAPTERS` | Usar adaptadores simulados | Pendiente |
+| `PERIODO_ACADEMICO` | Periodo usado para evitar avisos duplicados | Opcional; `2026-demo` por defecto |
 | `NODE_ENV` | Entorno | Declarada en `.env.example` |
+
+La revisión del panel y el job diario usan adaptadores simulados en memoria. `Revisar ahora` ejecuta la lectura y validación de filas, detecta los riesgos y registra avisos de prueba sin contactar a WhatsApp. Los resultados se conservan solo en memoria/sesión; el flujo web todavía no usa PostgreSQL ni Google Sheets.
 
 ## Secretos en GitHub
 
