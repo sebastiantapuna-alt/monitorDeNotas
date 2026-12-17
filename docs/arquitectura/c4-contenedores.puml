@@ -1,0 +1,37 @@
+@startuml c4-contenedores
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title C4 - Contenedores | Alerta Temprana Escolar
+
+Person(docente, "Docente", "Usuario docente")
+Person(admin, "Administrativo", "Usuario administrativo")
+Person(cron, "Cron / Scheduler", "Dispara revisión diaria")
+
+System_Boundary(sistema, "Alerta Temprana Escolar") {
+  Container(web, "Aplicación Web", "Node.js, Express 5, EJS, TypeScript", "UI SSR, auth, panel docente/admin, endpoint de job")
+  ContainerDb(store, "Almacén de demo", "En memoria (demo-store)", "Usuarios/estudiantes/cursos ficticios; no persistente")
+}
+
+System_Ext(sheets, "Google Sheets API", "Fuente planificada")
+System_Ext(whatsapp, "WhatsApp API", "Notificación planificada")
+
+Rel(docente, web, "Usa", "HTTPS")
+Rel(admin, web, "Usa", "HTTPS")
+Rel(cron, web, "Dispara job", "HTTPS + x-cron-secret")
+Rel(web, store, "Lee/escribe datos de demo")
+Rel(web, sheets, "Lee registros (pendiente)", "HTTPS")
+Rel(web, whatsapp, "Envía avisos (pendiente)", "HTTPS")
+
+' OWASP Top 10 (2021) - controles aplicados (contenedores)
+' A01 Broken Access Control: middlewares requireAuth/requireRole, docente solo ve asignados; Estado: Implementado (demo)
+' A02 Cryptographic Failures: bcryptjs hash/compare, sesión cookie segura en prod; Estado: Implementado (demo)
+' A03 Injection: Zod valida body de login/admin; JSON/urlencoded limit 10kb; Estado: Implementado
+' A04 Insecure Design: rate-limit login, regeneración de sesión, no duplicar avisos (planificado); Estado: Parcial
+' A05 Security Misconfiguration: helmet, trust proxy condicional, Cache-Control no-store, SESSION_SECRET requerido en prod; Estado: Parcial
+' A06 Vulnerable Components: dependencias auditables (npm audit), lockfile; Estado: Parcial
+' A07 Identification and Authentication Failures: credenciales ficticias solo no-prod, mensaje genérico, timingSafeEqual CSRF/cron; Estado: Implementado (demo)
+' A08 Software and Data Integrity Failures: endpoint cron protegido por secreto; Estado: Parcial
+' A09 Security Logging and Monitoring Failures: sin logging centralizado/auditoría; Estado: Pendiente
+' A10 SSRF: no hay solicitudes salientes basadas en input de usuario; Estado: Mitigado por diseño
+
+@enduml

@@ -1,0 +1,32 @@
+@startuml c4-contexto
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title C4 - Contexto | Alerta Temprana Escolar
+
+Person(docente, "Docente", "Consulta alertas de sus cursos asignados")
+Person(admin, "Administrativo", "Gestiona cuentas docentes y asignaciones")
+Person(cron, "Cron / Scheduler", "Dispara la revisión diaria")
+
+System(sistema, "Alerta Temprana Escolar", "Web app para detectar riesgo académico y notificar")
+System_Ext(sheets, "Google Sheets", "Fuente de notas/asistencia (planificado)")
+System_Ext(whatsapp, "WhatsApp API", "Envío de avisos (planificado)")
+
+Rel(docente, sistema, "Inicia sesión y consulta panel", "HTTPS")
+Rel(admin, sistema, "Inicia sesión y administra docentes", "HTTPS")
+Rel(cron, sistema, "POST /api/jobs/daily-review", "HTTPS + x-cron-secret")
+Rel(sistema, sheets, "Lee datos académicos", "API (pendiente)")
+Rel(sistema, whatsapp, "Envía avisos", "API (pendiente)")
+
+' OWASP Top 10 (2021) - controles aplicados (contexto)
+' A01 Broken Access Control: roles docente/administrativo, requireRole, 403; Estado: Implementado (demo)
+' A02 Cryptographic Failures: bcrypt para contraseñas, cookie HttpOnly/SameSite; Estado: Implementado (demo)
+' A03 Injection: validación Zod en entradas de auth/admin; Estado: Implementado
+' A04 Insecure Design: umbrales/rate-limit/regla de negocio definida; Estado: Parcial
+' A05 Security Misconfiguration: helmet, no-store, trust proxy controlado, sin secretos en repo; Estado: Parcial
+' A06 Vulnerable Components: npm audit/lint/build en CI local; Estado: Parcial
+' A07 Identification and Authentication Failures: login con bcrypt, mensaje genérico, sesión regenerada, rate-limit; Estado: Implementado (demo)
+' A08 Software and Data Integrity Failures: revisión manual/bitácora, sin CD automático inseguro; Estado: Parcial
+' A09 Security Logging and Monitoring Failures: logs mínimos de arranque/errores; Estado: Pendiente
+' A10 SSRF: sin fetch a URLs controladas por usuario; Estado: Mitigado por diseño
+
+@enduml

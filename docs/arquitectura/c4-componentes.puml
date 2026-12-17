@@ -1,0 +1,47 @@
+@startuml c4-componentes
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title C4 - Componentes | Aplicación Web (Express)
+
+Container_Boundary(web, "Aplicación Web") {
+  Component(app, "app.ts", "Express app", "Middlewares globales, montaje de rutas")
+  Component(authRoutes, "auth.routes.ts", "Router", "Wiring de rutas de autenticación")
+  Component(authCtrl, "AuthController.ts", "Controlador", "Handlers login/logout/render")
+  Component(adminRoutes, "admin.routes.ts", "Router", "Rutas administrativas")
+  Component(dashRoutes, "dashboard.routes.ts", "Router", "Panel docente")
+  Component(jobsRoutes, "jobs.routes.ts", "Router", "Endpoint de revisión diaria")
+  Component(authMw, "auth.middleware.ts", "Middleware", "requireAuth/requireRole")
+  Component(csrfMw, "csrf.middleware.ts", "Middleware", "Validación CSRF timing-safe")
+  Component(validateMw, "validate.middleware.ts", "Middleware", "Validación Zod")
+  Component(sessionMw, "session.middleware.ts", "Middleware", "Sesión y carga de usuario")
+  Component(store, "demo-store.ts", "Módulo", "Datos ficticios y bcrypt")
+  Component(views, "views/*.ejs", "EJS", "login/admin/dashboard/forbidden")
+}
+
+Rel(app, sessionMw, "Usa")
+Rel(app, authRoutes, "Monta")
+Rel(app, adminRoutes, "Monta")
+Rel(app, dashRoutes, "Monta")
+Rel(app, jobsRoutes, "Monta")
+Rel(authRoutes, validateMw, "Valida entrada")
+Rel(authRoutes, csrfMw, "Protege POST")
+Rel(authRoutes, authCtrl, "Delega")
+Rel(authCtrl, store, "Consulta/verifica")
+Rel(adminRoutes, authMw, "Autoriza")
+Rel(adminRoutes, csrfMw, "Protege POST")
+Rel(dashRoutes, authMw, "Autoriza")
+Rel(authCtrl, views, "Renderiza")
+
+' OWASP Top 10 (2021) - controles aplicados (componentes)
+' A01 Broken Access Control: auth.middleware (requireRole docente/administrativo), filtros por curso/estudiante; Estado: Implementado (demo)
+' A02 Cryptographic Failures: demo-store usa bcryptjs hash/compare, no texto plano; Estado: Implementado (demo)
+' A03 Injection: validate.middleware + esquemas Zod (login/admin), límites de tamaño body; Estado: Implementado
+' A04 Insecure Design: rate-limit en login, regeneración de sesión al autenticar; Estado: Parcial
+' A05 Security Misconfiguration: helmet, cookie httpOnly/sameSite/secure(prod), no-store, sin .env/secretos; Estado: Parcial
+' A06 Vulnerable Components: gestión por package-lock y auditoría npm; Estado: Parcial
+' A07 Identification and Authentication Failures: mensaje genérico, password dummy compare, sesión invalidada en logout; Estado: Implementado (demo)
+' A08 Software and Data Integrity Failures: CSRF token aleatorio por sesión y comparación timing-safe; Estado: Implementado
+' A09 Security Logging and Monitoring Failures: pendiente logging/auditoría estructurada; Estado: Pendiente
+' A10 SSRF: no se procesan URLs externas provistas por usuario; Estado: Mitigado por diseño
+
+@enduml
