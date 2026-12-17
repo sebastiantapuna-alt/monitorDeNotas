@@ -6,6 +6,7 @@ import { authRouter } from './presentation/routes/auth.routes.js';
 import { dashboardRouter } from './presentation/routes/dashboard.routes.js';
 import { loadSessionUser, sessionMiddleware } from './presentation/middlewares/session.middleware.js';
 import { jobsRouter } from './presentation/routes/jobs.routes.js';
+import { databaseConfigured, pool } from './infrastructure/database/PostgresStore.js';
 
 export const app = express();
 
@@ -23,7 +24,15 @@ app.use((_request, response, next) => {
 app.set('view engine', 'ejs');
 app.set('views', resolve(process.cwd(), 'src/presentation/views'));
 
-app.get('/health', (_req, res) => {
+app.get('/health', async (_req, res) => {
+  if (databaseConfigured && pool) {
+    try {
+      await pool.query('SELECT 1');
+    } catch {
+      res.status(503).json({ status: 'error', service: 'alerta-temprana-escolar', db: 'disconnected' });
+      return;
+    }
+  }
   res.status(200).json({ status: 'ok', service: 'alerta-temprana-escolar' });
 });
 

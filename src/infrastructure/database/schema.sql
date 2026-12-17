@@ -3,6 +3,9 @@ CREATE TABLE IF NOT EXISTS usuarios (
   email TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
   rol TEXT NOT NULL CHECK (rol IN ('docente', 'director', 'admin')),
+  nombre TEXT NOT NULL DEFAULT '',
+  institucion_id TEXT NOT NULL DEFAULT 'colegio-demo',
+  curso_id TEXT,
   creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -34,3 +37,8 @@ CREATE TABLE IF NOT EXISTS avisos (
 
 CREATE INDEX IF NOT EXISTS idx_estudiantes_docente ON estudiantes(docente_id);
 CREATE INDEX IF NOT EXISTS idx_avisos_estudiante ON avisos(estudiante_id);
+
+-- Compatibilidad con instalaciones creadas con la primera versión del esquema.
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS nombre TEXT NOT NULL DEFAULT '';
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS institucion_id TEXT NOT NULL DEFAULT 'colegio-demo';
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS curso_id TEXT;

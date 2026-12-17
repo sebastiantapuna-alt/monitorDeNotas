@@ -20,7 +20,7 @@
 	  <p class="eyebrow">MI INSTITUCIÓN · MODO PROTOTIPO</p>
 	  <h1>Administración de docentes</h1>
 	  <p class="welcome-subtitle">Crea cuentas y asigna los cursos y estudiantes que cada docente puede consultar.</p>
-	  <div class="demo-notice" role="note"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-8h.01"/></svg><span><strong>Datos temporales:</strong> las cuentas y asignaciones se guardan en memoria y se eliminan al reiniciar el servidor. Las contraseñas se almacenan con hash bcrypt.</span></div>
+	  <div class="demo-notice" role="note"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-8h.01"/></svg><span><strong>Modo prototipo:</strong> con PostgreSQL configurado, las cuentas y asignaciones se guardan de forma persistente. Las contraseñas se almacenan con hash bcrypt.</span></div>
 
 	  <% if (created) { %><div class="success-banner" role="status">La cuenta docente fue creada y asignada correctamente. Los cambios se mantienen solo durante esta sesión del prototipo.</div><% } %>
 	  <% if (error) { %><div class="auth-error admin-error" role="alert"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 6v5m0 3h.01"/></svg><%= error %></div><% } %>
@@ -65,7 +65,7 @@
 		  <% } %>
 		</section>
 	  </div>
-	  <footer class="page-footer admin-footer"><span>Monitor de Notas <i>·</i> Panel administrativo</span><span>Prototipo con cuentas en memoria</span></footer>
+	  <footer class="page-footer admin-footer"><span>Monitor de Notas <i>·</i> Panel administrativo</span><span>Prototipo conectado a PostgreSQL</span></footer>
 	</main>
   </body>
 </html>

@@ -3,6 +3,8 @@ import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { DEMO_ACCOUNTS_ENABLED, DEMO_CREDENTIALS, findUserByEmail, getPublicUser, verifyPassword, type UserRole } from '../demo-store.js';
 import { requireCsrf } from '../middlewares/csrf.middleware.js';
+import { compare } from 'bcryptjs';
+import { databaseConfigured, findUserByEmail as findPersistentUser } from '../../infrastructure/database/PostgresStore.js';
 
 interface LoginAttempt {
   count: number;
@@ -104,8 +106,12 @@ authRouter.post('/login', requireCsrf, async (request, response) => {
 
   const { role, email, password } = parsedLogin.data;
   const normalizedEmail = email.toLocaleLowerCase('en-US');
-  const user = DEMO_ACCOUNTS_ENABLED ? findUserByEmail(normalizedEmail) : undefined;
-  const passwordMatches = await verifyPassword(user, password);
+  const persistentUser = databaseConfigured ? await findPersistentUser(normalizedEmail) : undefined;
+  const demoUser = !databaseConfigured && DEMO_ACCOUNTS_ENABLED ? findUserByEmail(normalizedEmail) : undefined;
+  const user = persistentUser ?? demoUser;
+  const passwordMatches = persistentUser
+    ? await compare(password, persistentUser.passwordHash)
+    : await verifyPassword(demoUser, password);
 
   if (!user || user.role !== role || !passwordMatches) {
     recordFailure(key, activeAttempt);
@@ -122,7 +128,7 @@ authRouter.post('/login', requireCsrf, async (request, response) => {
   await new Promise<void>((resolve, reject) => {
     request.session.save((error) => error ? reject(error) : resolve());
   });
-  request.user = getPublicUser(user);
+  request.user = persistentUser ?? getPublicUser(demoUser!);
   response.redirect(redirectForRole(user.role));
 });
 

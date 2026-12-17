@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { createTeacher, demoCourses, demoStudents, listTeachers } from '../demo-store.js';
 import { requireRole } from '../middlewares/auth.middleware.js';
 import { requireCsrf } from '../middlewares/csrf.middleware.js';
+import { databaseConfigured, createTeacher as createPersistentTeacher, listTeachers as listPersistentTeachers } from '../../infrastructure/database/PostgresStore.js';
 
 export const adminRouter = Router();
 const teacherSchema = z.object({
@@ -15,7 +16,7 @@ const teacherSchema = z.object({
     .transform((value) => Array.isArray(value) ? value : [value]),
 }).strict();
 
-function renderAdmin(request: Request, response: Response, options: { error?: string; created?: boolean } = {}): void {
+async function renderAdmin(request: Request, response: Response, options: { error?: string; created?: boolean } = {}): Promise<void> {
   if (!request.user || !request.session.csrfToken) {
     response.status(403).render('forbidden', { title: 'Acceso denegado' });
     return;
@@ -26,14 +27,16 @@ function renderAdmin(request: Request, response: Response, options: { error?: st
     csrfToken: request.session.csrfToken,
     courses: demoCourses.filter((course) => course.schoolId === request.user?.schoolId),
     students: demoStudents,
-    teachers: listTeachers(request.user.schoolId),
+    teachers: databaseConfigured
+      ? await listPersistentTeachers(request.user.schoolId)
+      : listTeachers(request.user.schoolId),
     error: options.error,
     created: options.created ?? false,
   });
 }
 
-adminRouter.get('/admin', requireRole('administrativo'), (request, response) => {
-  renderAdmin(request, response, { created: request.query.created === '1' });
+adminRouter.get('/admin', requireRole('administrativo'), async (request, response, next) => {
+  try { await renderAdmin(request, response, { created: request.query.created === '1' }); } catch (error) { next(error); }
 });
 
 adminRouter.post('/admin/teachers', requireRole('administrativo'), requireCsrf, async (request, response) => {
@@ -50,13 +53,21 @@ adminRouter.post('/admin/teachers', requireRole('administrativo'), requireCsrf, 
     return;
   }
 
-  const result = await createTeacher({
+    const result = databaseConfigured
+      ? await createPersistentTeacher({
+        email,
+        fullName,
+        password,
+        courseId,
+        studentIds,
+      }, administrator.schoolId)
+      : await createTeacher({
     email,
     fullName,
     password,
     courseId,
     studentIds,
-  }, administrator.schoolId);
+      }, administrator.schoolId);
 
   if (result !== 'created') {
     const errors: Record<Exclude<typeof result, 'created'>, string> = {

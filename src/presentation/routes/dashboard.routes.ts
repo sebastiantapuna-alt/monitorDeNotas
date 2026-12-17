@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { demoStudents } from '../demo-store.js';
+import { databaseConfigured, listAvisosForTeacher, listStudentsForTeacher } from '../../infrastructure/database/PostgresStore.js';
 
 interface AlertRecord {
   id: string;
@@ -32,7 +33,8 @@ const whatsappEvents: WhatsAppEvent[] = [
 
 export const dashboardRouter = Router();
 
-dashboardRouter.get('/', (request, response) => {
+dashboardRouter.get('/', async (request, response, next) => {
+  try {
   if (!request.user) {
     response.redirect('/login');
     return;
@@ -48,9 +50,17 @@ dashboardRouter.get('/', (request, response) => {
 
   const courseName = request.user.courseId === 'course-2b' ? '2.º B'
     : request.user.courseId === 'course-3a' ? '3.º A' : '1.º C';
-  const visibleStudents = demoStudents.filter((student) =>
-    student.courseId === request.user?.courseId
-      && request.user.studentIds.includes(student.id));
+  const visibleStudents = databaseConfigured
+    ? (await listStudentsForTeacher(request.user)).map((student) => ({
+      id: student.id,
+      name: student.nombre,
+      courseId: student.curso,
+      grade: student.nota_promedio ?? 0,
+      attendance: student.asistencia_porcentaje ?? 0,
+    }))
+    : demoStudents.filter((student) =>
+      student.courseId === request.user?.courseId
+        && request.user.studentIds.includes(student.id));
   const alerts: AlertRecord[] = visibleStudents
     .map((student) => {
       const reasons = [
@@ -70,7 +80,15 @@ dashboardRouter.get('/', (request, response) => {
       };
     })
     .filter((student) => student.reasons.length > 0);
-  const visibleEvents = whatsappEvents.filter((event) => request.user?.studentIds.includes(event.studentId));
+  const visibleEvents = databaseConfigured
+    ? (await listAvisosForTeacher(request.user)).map((aviso) => ({
+      studentId: aviso.estudianteId,
+      reason: aviso.motivo,
+      status: aviso.estado === 'sent' ? 'enviado' as const
+        : aviso.estado === 'failed' ? 'fallido' as const : 'omitido' as const,
+      detail: aviso.error ?? (aviso.estado === 'pending' ? 'Pendiente de envío' : aviso.estado === 'no_contact' ? 'Estudiante sin teléfono' : 'Aviso persistido en PostgreSQL'),
+    }))
+    : whatsappEvents.filter((event) => request.user?.studentIds.includes(event.studentId));
   const reviewDate = new Intl.DateTimeFormat('es', {
     weekday: 'long',
     day: 'numeric',
@@ -94,4 +112,7 @@ dashboardRouter.get('/', (request, response) => {
       whatsappSent: visibleEvents.filter((event) => event.status === 'enviado').length,
     },
   });
+  } catch (error) {
+    next(error);
+  }
 });

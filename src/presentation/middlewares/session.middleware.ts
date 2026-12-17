@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import session from 'express-session';
 import type { NextFunction, Request, Response } from 'express';
 import { getUserById, type DemoUser } from '../demo-store.js';
+import { databaseConfigured, getUserById as getPersistentUserById } from '../../infrastructure/database/PostgresStore.js';
 
 const isProduction = process.env.NODE_ENV === 'production';
 const configuredSecret = process.env.SESSION_SECRET;
@@ -56,7 +57,11 @@ declare module 'express-session' {
   }
 }
 
-export function loadSessionUser(request: Request, _response: Response, next: NextFunction): void {
-  if (request.session.userId) request.user = getUserById(request.session.userId);
+export async function loadSessionUser(request: Request, _response: Response, next: NextFunction): Promise<void> {
+  if (request.session.userId) {
+    request.user = databaseConfigured
+      ? await getPersistentUserById(request.session.userId)
+      : getUserById(request.session.userId);
+  }
   next();
 }

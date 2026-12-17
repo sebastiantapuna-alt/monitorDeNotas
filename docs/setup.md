@@ -31,7 +31,7 @@ npx tsx watch --env-file=.env src/server.ts
 |---|---|---|
 | `PORT` | Puerto (3000 por defecto) | En uso |
 | `CRON_SECRET` | Protege la revisión diaria | En uso |
-| `DATABASE_URL` | PostgreSQL en Neon | Pendiente |
+| `DATABASE_URL` | Conexión PostgreSQL | En uso cuando está configurada |
 | `SESSION_SECRET` | Firma de sesiones; obligatoria en producción (mínimo 32 caracteres) | En uso |
 | `USE_MOCK_ADAPTERS` | Usar adaptadores simulados | Pendiente |
 | `NODE_ENV` | Entorno | Declarada en `.env.example` |
@@ -49,7 +49,7 @@ Con el servidor iniciado, abre `http://localhost:3000/`. El inicio de sesión of
 | Docente | `docente@demo.edu` | `DocenteDemo2026!` |
 | Administrativo | `admin@demo.edu` | `AdminDemo2026!` |
 
-El docente solo ve sus estudiantes asignados. El administrativo puede crear cuentas docentes y asignarles un curso y estudiantes de ese curso desde `/admin`. Las altas, asignaciones y sesiones se guardan en memoria y se pierden al reiniciar el servidor. Las cuentas de demostración están deshabilitadas cuando `NODE_ENV=production`.
+El docente solo ve sus estudiantes asignados. El administrativo puede crear cuentas docentes y asignarles un curso y estudiantes de ese curso desde `/admin`. Con `DATABASE_URL`, las cuentas, estudiantes y avisos se guardan en PostgreSQL; sin esa variable se conserva el fallback en memoria para ejecutar el prototipo localmente. Las cuentas de demostración están deshabilitadas cuando `NODE_ENV=production`.
 
 La aplicación usa sesiones `express-session` en memoria, cookies `HttpOnly`, `SameSite=Strict` y `Secure` en producción, token CSRF en formularios, límite de intentos de login, validación Zod y hashes bcrypt. El almacén de sesión predeterminado en memoria es solo para desarrollo; antes de un despliegue real hay que configurar un store persistente y una base de datos.
 
