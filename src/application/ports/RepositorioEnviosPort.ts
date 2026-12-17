@@ -9,8 +9,12 @@ export interface NuevoAviso {
   error?: string | null;
 }
 
+export type ReservaAviso =
+  | { aviso: Aviso; reservada: true }
+  | { reservada: false };
+
 export interface RepositorioEnviosPort {
-  existeEnvio(claveUnica: string): Promise<boolean>;
+  reservar(aviso: NuevoAviso): Promise<ReservaAviso>;
   crear(aviso: NuevoAviso): Promise<Aviso>;
   actualizarEstado(
     id: string,

@@ -1,7 +1,7 @@
 import type { Estudiante } from '../domain/Estudiante.js';
 import { ReglaDeRiesgo } from '../domain/ReglaDeRiesgo.js';
 import type { MotivoRiesgo } from '../domain/ReglaDeRiesgo.js';
-import type { LectorHojaPort } from './ports/LectorHojaPort.js';
+import type { FilaInvalida, LectorHojaPort } from './ports/LectorHojaPort.js';
 
 export interface EstudianteEnRiesgo {
   estudiante: Estudiante;
@@ -11,6 +11,7 @@ export interface EstudianteEnRiesgo {
 export interface ResultadoSincronizacion {
   estudiantes: Estudiante[];
   enRiesgo: EstudianteEnRiesgo[];
+  filasInvalidas: FilaInvalida[];
 }
 
 export class SincronizarHoja {
@@ -19,8 +20,9 @@ export class SincronizarHoja {
     private readonly regla: ReglaDeRiesgo,
   ) {}
 
-  async ejecutar(): Promise<ResultadoSincronizacion> {
-    const estudiantes = await this.lector.leer();
+  async ejecutar(curso?: string): Promise<ResultadoSincronizacion> {
+    const lectura = await this.lector.leer(curso);
+    const { estudiantes, filasInvalidas } = lectura;
 
     const enRiesgo = estudiantes
       .map((estudiante) => {
@@ -31,6 +33,6 @@ export class SincronizarHoja {
       })
       .filter((item): item is EstudianteEnRiesgo => item !== null);
 
-    return { estudiantes, enRiesgo };
+    return { estudiantes, enRiesgo, filasInvalidas };
   }
 }

@@ -5,6 +5,7 @@ import type { EstudianteEnRiesgo } from '../src/application/SincronizarHoja.js';
 import type {
   NuevoAviso,
   RepositorioEnviosPort,
+  ReservaAviso,
 } from '../src/application/ports/RepositorioEnviosPort.js';
 import type {
   NotificadorWhatsAppPort,
@@ -16,10 +17,17 @@ class FakeEnviosRepo implements RepositorioEnviosPort {
   private readonly avisos = new Map<string, Aviso>();
   private contador = 0;
 
-  async existeEnvio(claveUnica: string): Promise<boolean> {
-    return Array.from(this.avisos.values()).some(
-      (a) => a.claveUnica === claveUnica,
-    );
+  async reservar(aviso: NuevoAviso): Promise<ReservaAviso> {
+    const existing = Array.from(this.avisos.values()).find((item) => item.claveUnica === aviso.claveUnica);
+    if (existing) {
+      if (existing.estado !== 'failed' && existing.estado !== 'no_contact') {
+        return { reservada: false };
+      }
+      existing.estado = aviso.estado;
+      existing.error = aviso.error ?? null;
+      return { aviso: { ...existing }, reservada: true };
+    }
+    return { aviso: await this.crear(aviso), reservada: true };
   }
 
   async crear(aviso: NuevoAviso): Promise<Aviso> {
@@ -145,5 +153,23 @@ describe('EnviarAvisos', () => {
     expect(resultado.sinContacto).toBe(1);
     expect(notificador.enviados).toHaveLength(0);
     expect(repo.obtenerTodos()[0].estado).toBe('no_contact');
+  });
+
+  it('reintenta avisos fallidos y actualiza el mismo registro', async () => {
+    const repo = new FakeEnviosRepo();
+    const notificador = new FakeNotificador();
+    notificador.debeFallar = true;
+    const caso = new EnviarAvisos(repo, notificador);
+    const estudiante = [estudianteEnRiesgo('e1', '70000001')];
+
+    const primera = await caso.ejecutar(estudiante, '2026-1');
+    notificador.debeFallar = false;
+    const segunda = await caso.ejecutar(estudiante, '2026-1');
+
+    expect(primera.fallidos).toBe(1);
+    expect(segunda.enviados).toBe(1);
+    expect(repo.obtenerTodos()).toHaveLength(1);
+    expect(repo.obtenerTodos()[0].estado).toBe('sent');
+    expect(notificador.enviados).toHaveLength(2);
   });
 });

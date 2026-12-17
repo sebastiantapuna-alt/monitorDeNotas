@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { timingSafeEqual } from 'node:crypto';
+import { revisarYNotificar } from '../../infrastructure/mocks/demoReview.js';
 
 export const jobsRouter = Router();
 
@@ -14,7 +15,7 @@ function isValidSecret(provided: string, expected: string): boolean {
   return timingSafeEqual(providedBuffer, expectedBuffer);
 }
 
-jobsRouter.post('/daily-review', (req, res) => {
+jobsRouter.post('/daily-review', async (req, res) => {
   const expectedSecret = process.env.CRON_SECRET;
 
   if (!expectedSecret) {
@@ -29,10 +30,16 @@ jobsRouter.post('/daily-review', (req, res) => {
     return;
   }
 
-  // TODO (Integrante 3): Reemplazar esta respuesta ejecutando el caso de uso RevisarEstudiantesEnRiesgo
+  const periodo = process.env.PERIODO_ACADEMICO ?? '2026-demo';
+  const resultado = await revisarYNotificar(undefined, undefined, periodo);
+
   res.status(200).json({
     status: 'ok',
-    message: 'Revisión diaria ejecutada correctamente',
+    message: 'Revisión diaria ejecutada correctamente con adaptadores de demostración',
     timestamp: new Date().toISOString(),
+    periodo,
+    estudiantesEnRiesgo: resultado.enRiesgo.length,
+    filasInvalidas: resultado.sincronizacion.filasInvalidas.length,
+    avisos: resultado.resumenEnvios,
   });
 });

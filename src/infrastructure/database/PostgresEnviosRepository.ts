@@ -3,6 +3,7 @@ import type { Aviso, EstadoAviso } from '../../domain/Aviso.js';
 import type {
   NuevoAviso,
   RepositorioEnviosPort,
+  ReservaAviso,
 } from '../../application/ports/RepositorioEnviosPort.js';
 
 interface AvisoRow {
@@ -19,12 +20,20 @@ interface AvisoRow {
 export class PostgresEnviosRepository implements RepositorioEnviosPort {
   constructor(private readonly pool: Pool) {}
 
-  async existeEnvio(claveUnica: string): Promise<boolean> {
-    const { rowCount } = await this.pool.query(
-      'SELECT 1 FROM avisos WHERE clave_unica = $1 LIMIT 1',
-      [claveUnica],
+  async reservar(aviso: NuevoAviso): Promise<ReservaAviso> {
+    const { rows } = await this.pool.query<AvisoRow>(
+      `INSERT INTO avisos
+        (estudiante_id, motivo, periodo, clave_unica, estado, error)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       ON CONFLICT (clave_unica) DO UPDATE
+       SET estado = EXCLUDED.estado, error = EXCLUDED.error
+       WHERE avisos.estado IN ('failed', 'no_contact')
+       RETURNING id, estudiante_id, motivo, periodo, clave_unica,
+                 estado, fecha_envio, error`,
+      [aviso.estudianteId, aviso.motivo, aviso.periodo, aviso.claveUnica, aviso.estado, aviso.error ?? null],
     );
-    return (rowCount ?? 0) > 0;
+    if (!rows[0]) return { reservada: false };
+    return { aviso: this.mapear(rows[0]), reservada: true };
   }
 
   async crear(aviso: NuevoAviso): Promise<Aviso> {
